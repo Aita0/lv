@@ -1,0 +1,7 @@
+<h2>{% if job %}Редактировать вакансию{% else %}Создать вакансию{% endif %}</h2>
+
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">{% if job %}Сохранить{% else %}Создать{% endif %}</button>
+</form>

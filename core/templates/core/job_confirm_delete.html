@@ -1,0 +1,8 @@
+<h2>Удалить вакансию "{{ job.title }}"?</h2>
+<p>Работодатель: {{ job.employer }}</p>
+
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">Удалить</button>
+  <a href="{% url 'job_detail' job.pk %}">Отмена</a>
+</form>

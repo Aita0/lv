@@ -1,0 +1,22 @@
+<h1>Отчёты</h1>
+
+<h2>Вакансии по категориям</h2>
+<ul>
+{% for c in cats %}
+  <li>{{ c.name }} — {{ c.job_count }}</li>
+{% endfor %}
+</ul>
+
+<h2>Средняя зарплата по городам</h2>
+<ul>
+{% for c in cities %}
+  <li>{{ c.name }} — {{ c.avg_salary|default:"-" }}</li>
+{% endfor %}
+</ul>
+
+<h2>Топ работодателей по откликам</h2>
+<ul>
+{% for e in employers %}
+  <li>{{ e.company_name }} — {{ e.applications_total }}</li>
+{% endfor %}
+</ul>

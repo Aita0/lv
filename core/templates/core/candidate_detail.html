@@ -1,0 +1,11 @@
+<h1>{{ candidate.first_name }} {{ candidate.last_name }}</h1>
+<p>Email: {{ candidate.email }}</p>
+<p>Город: {{ candidate.city }}</p>
+<h2>Отклики</h2>
+<ul>
+  {% for app in applications %}
+    <li>{{ app.job.title }} — статус: {{ app.get_status_display }}</li>
+  {% empty %}
+    <li>Нет откликов</li>
+  {% endfor %}
+</ul>

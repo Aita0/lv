@@ -1,0 +1,11 @@
+<h1>{{ job.title }}</h1>
+<p>Работодатель: {{ job.employer.company_name }}</p>
+<p>Город: {{ job.city }}</p>
+<p>Категория: {{ job.category }}</p>
+<p>Навыки:
+  {% for s in job.skills.all %}
+    {{ s.name }}{% if not forloop.last %}, {% endif %}
+  {% empty %}
+    нет
+  {% endfor %}
+</p>
