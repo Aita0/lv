@@ -1,9 +1,37 @@
-<h1>Вакансии</h1>
-{% for job in jobs %}
-  <p>
-    <a href="{{ job.get_absolute_url }}">{{ job.title }}</a>
-    — {{ job.employer.company_name }} ({{ job.city }})
-  </p>
-{% empty %}
-  <p>Нет вакансий</p>
-{% endfor %}
+{% extends "core/base.html" %}
+{% block title %}Вакансии{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Каталог вакансий</h1>
+    {% if category_slug %}
+        <p class="muted">Фильтр по категории: {{ category_slug|title }}</p>
+    {% endif %}
+    <form class="inline" method="get">
+        <input type="search" name="q" placeholder="Название или компания" value="{{ search_query }}">
+        <input type="text" name="city" placeholder="Город" value="{{ selected_city }}">
+        <label>
+            <input type="checkbox" name="remote" value="1" {% if remote_only %}checked{% endif %}>
+            Только удалённые
+        </label>
+        <button type="submit">Применить</button>
+        <a class="btn" href="{% url 'job_create' %}">Добавить вакансию</a>
+    </form>
+</section>
+
+<section class="grid">
+    {% for job in jobs %}
+        <article class="card">
+            <h3><a href="{{ job.get_absolute_url }}">{{ job.title }}</a></h3>
+            <p class="muted">{{ job.employer.company_name }} · {{ job.city }} · опубликована {{ job.published_at|date:"d.m.Y" }}</p>
+            <p>{{ job.description|truncatewords:40 }}</p>
+            <div class="muted">Тип занятости: {{ job.get_employment_type_display }} · Зарплата: {{ job.salary_from|default:"—" }} — {{ job.salary_to|default:"—" }}</div>
+            <a class="btn" href="{% url 'job_update' job.pk %}">Редактировать</a>
+            <a class="btn" style="background:#ef4444" href="{% url 'job_delete' job.pk %}">Удалить</a>
+        </article>
+    {% empty %}
+        <article class="card">
+            <p>Не найдено вакансий по текущим фильтрам.</p>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

@@ -1,7 +1,13 @@
-<h2>{% if job %}Редактировать вакансию{% else %}Создать вакансию{% endif %}</h2>
-
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">{% if job %}Сохранить{% else %}Создать{% endif %}</button>
-</form>
+{% extends "core/base.html" %}
+{% block title %}{% if job %}Редактировать вакансию{% else %}Создать вакансию{% endif %}{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>{% if job %}Редактирование: {{ job.title }}{% else %}Новая вакансия{% endif %}</h1>
+    <form method="post" style="display:grid; gap:1rem;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" style="justify-self:start;" class="btn">{% if job %}Сохранить{% else %}Создать{% endif %}</button>
+    </form>
+    <p class="muted" style="margin-top:1rem;">После сохранения произойдёт redirect на детальную страницу вакансии.</p>
+</section>
+{% endblock %}

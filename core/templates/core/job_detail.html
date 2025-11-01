@@ -1,11 +1,60 @@
-<h1>{{ job.title }}</h1>
-<p>Работодатель: {{ job.employer.company_name }}</p>
-<p>Город: {{ job.city }}</p>
-<p>Категория: {{ job.category }}</p>
-<p>Навыки:
-  {% for s in job.skills.all %}
-    {{ s.name }}{% if not forloop.last %}, {% endif %}
-  {% empty %}
-    нет
-  {% endfor %}
-</p>
+{% extends "core/base.html" %}
+{% block title %}{{ job.title }} — вакансия{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>{{ job.title }}</h1>
+    <p class="muted">{{ job.employer.company_name }} · {{ job.city }} · опубликована {{ job.published_at|date:"d.m.Y H:i" }}</p>
+    <p>{{ job.description }}</p>
+    <p><strong>Требования:</strong> {{ job.requirements|default:"—" }}</p>
+    <p><strong>Навыки:</strong>
+        {% if skill_names %}
+            {% for name in skill_names %}
+                <span class="badge" style="margin:0.2rem 0.3rem 0 0;">{{ name }}</span>
+            {% endfor %}
+        {% else %}
+            <span class="muted">не указаны</span>
+        {% endif %}
+    </p>
+    <p class="muted">Дата создания карточки: {{ job.created_at|date:"d.m.Y" }} — свойство <code>is_recent</code> показывает, что вакансия {% if job.is_recent %}свежая{% else %}требует обновления{% endif %}.</p>
+    <div style="margin-top:1rem; display:flex; gap:1rem; flex-wrap:wrap;">
+        <a class="btn" href="{% url 'job_update' job.pk %}">Редактировать</a>
+        <a class="btn" style="background:#ef4444" href="{% url 'job_delete' job.pk %}">Удалить</a>
+        <a class="btn" style="background:#10b981" href="{% url 'job_list' %}">Назад к списку</a>
+    </div>
+</section>
+
+<section class="grid" style="margin-top: 2rem;">
+    <article class="card">
+        <h2>Статистика откликов</h2>
+        <ul>
+            <li>Всего откликов: {{ application_stats.total }}</li>
+            <li>Приглашено на интервью: {{ application_stats.invited }}</li>
+            <li>Отказано: {{ application_stats.rejected }}</li>
+        </ul>
+        <h3>Список откликов</h3>
+        <ol>
+            {% for application in applications %}
+                <li>
+                    {{ application.candidate.first_name }} {{ application.candidate.last_name }} — {{ application.get_status_display }} ({{ application.application_date|date:"d.m.Y" }})
+                </li>
+            {% empty %}
+                <li>Пока никто не откликнулся на вакансию.</li>
+            {% endfor %}
+        </ol>
+    </article>
+    <article class="card">
+        <h2>Похожие вакансии</h2>
+        <p class="muted">Подборка строится по категории через <code>filter(category=job.category)</code> и <code>exclude(pk=job.pk)</code>.</p>
+        <ol>
+            {% for item in similar_jobs %}
+                <li>
+                    <a href="{{ item.get_absolute_url }}">{{ item.title }}</a>
+                    <div class="muted">{{ item.employer.company_name }} · {{ item.city }}</div>
+                </li>
+            {% empty %}
+                <li>Пока это единственная вакансия в категории.</li>
+            {% endfor %}
+        </ol>
+    </article>
+</section>
+{% endblock %}

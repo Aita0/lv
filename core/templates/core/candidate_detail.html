@@ -1,11 +1,22 @@
-<h1>{{ candidate.first_name }} {{ candidate.last_name }}</h1>
-<p>Email: {{ candidate.email }}</p>
-<p>Город: {{ candidate.city }}</p>
-<h2>Отклики</h2>
-<ul>
-  {% for app in applications %}
-    <li>{{ app.job.title }} — статус: {{ app.get_status_display }}</li>
-  {% empty %}
-    <li>Нет откликов</li>
-  {% endfor %}
-</ul>
+{% extends "core/base.html" %}
+{% block title %}{{ candidate.first_name }} {{ candidate.last_name }} — кандидат{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>{{ candidate.first_name }} {{ candidate.last_name }}</h1>
+    <p class="muted">Email: {{ candidate.email }} · Город: {{ candidate.city }}</p>
+    <p><strong>Желаемая должность:</strong> {{ candidate.desired_position|default:"—" }}</p>
+    <p><strong>Ожидание зарплаты:</strong> {{ candidate.salary_expectation|default:"не указано" }}</p>
+    <p><strong>Возраст профиля:</strong> {{ candidate.age_days }} дней на сайте.</p>
+</section>
+
+<section class="card" style="margin-top:2rem;">
+    <h2>Отклики</h2>
+    <ul>
+        {% for app in applications %}
+            <li>{{ app.job.title }} — статус: {{ app.get_status_display }} ({{ app.application_date|date:"d.m.Y" }})</li>
+        {% empty %}
+            <li>Нет откликов</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

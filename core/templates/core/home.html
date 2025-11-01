@@ -1,2 +1,191 @@
-<h1>Добро пожаловать!</h1>
-<p><a href="{% url 'job_list' %}">Перейти к вакансиям</a></p>
+{% extends "core/base.html" %}
+{% block title %}Главная — HR JobSite{% endblock %}
+{% block content %}
+<section class="card hero-card">
+    <div class="hero-content">
+        <h1>Постройте карьеру вместе с HR JobSite</h1>
+        <p class="muted">Мы собираем вакансии, аналитику и активность кандидатов в одном месте, чтобы вы быстрее нашли подходящую роль или закрыли открытые позиции.</p>
+        <ul class="hero-goals">
+            {% for goal in homepage_goals %}
+                <li class="hero-goal">
+                    <span class="hero-goal-number">{{ forloop.counter }}</span>
+                    <div>
+                        <strong>{{ goal.title }}</strong>
+                        <p class="muted">{{ goal.description }}</p>
+                        <a class="btn-link" href="{{ goal.url }}">{{ goal.cta }}</a>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    <div class="hero-tools">
+        <form class="inline hero-search" action="{% url 'job_list' %}" method="get" role="search" aria-label="Поиск вакансий">
+            <label class="sr-only" for="home-search">Поиск по названию или компании</label>
+            <input id="home-search" type="search" name="q" placeholder="Поиск по названию или компании" value="{{ search_query|default:'' }}">
+            <label class="sr-only" for="home-city">Город</label>
+            <input id="home-city" type="text" name="city" placeholder="Город" value="{{ search_city|default:'' }}">
+            <label class="checkbox" for="home-remote">
+                <input id="home-remote" type="checkbox" name="remote" value="1" {% if remote_only %}checked{% endif %}>
+                Только удалённо
+            </label>
+            <button type="submit">Найти работу</button>
+            <a class="btn secondary" href="{% url 'job_create' %}">Разместить вакансию</a>
+        </form>
+        <div class="insight-list">
+            {% for insight in market_insights %}
+                <div class="insight">
+                    <span class="insight-label">{{ insight.label }}</span>
+                    <span class="insight-value">{{ insight.value }}</span>
+                    <span class="muted">{{ insight.caption }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="grid grid-3 home-widgets">
+    <article class="card list-card">
+        <div class="card-head">
+            <h2>Свежие вакансии</h2>
+            <a class="btn-link" href="{% url 'job_list' %}">Смотреть все</a>
+        </div>
+        <p class="muted">Подборка свежих предложений за последнюю неделю, чтобы вы не упустили самые актуальные роли.</p>
+        <ol class="list-reset">
+            {% for job in recent_jobs %}
+                <li>
+                    <a href="{{ job.get_absolute_url }}">{{ job.title }}</a>
+                    <div class="muted">{{ job.employer.company_name }} · {{ job.city }} · опубликована {{ job.published_at|date:"d.m.Y H:i" }}</div>
+                </li>
+            {% empty %}
+                <li>Свежих вакансий пока нет</li>
+            {% endfor %}
+        </ol>
+    </article>
+    <article class="card list-card">
+        <div class="card-head">
+            <h2>Вакансии для переговоров</h2>
+        </div>
+        <p class="muted">Эти вакансии открыты уже больше месяца — хороший повод обсудить условия и сделать встречное предложение.</p>
+        <ol class="list-reset">
+            {% for job in long_open_jobs %}
+                <li>
+                    <a href="{{ job.get_absolute_url }}">{{ job.title }}</a>
+                    <div class="muted">В базе с {{ job.created_at|date:"d.m.Y" }} · {{ job.city }}</div>
+                </li>
+            {% empty %}
+                <li>Все вакансии закрываются вовремя — здорово!</li>
+            {% endfor %}
+        </ol>
+    </article>
+    <article class="card list-card">
+        <div class="card-head">
+            <h2>Новые отклики</h2>
+        </div>
+        <p class="muted">Следите за откликами за последние две недели, чтобы ничего не упустить и быстрее договориться с кандидатами.</p>
+        <ol class="list-reset">
+            {% for application in recent_applications %}
+                <li>
+                    <a href="{{ application.job.get_absolute_url }}">{{ application.job.title }}</a>
+                    <div class="muted">{{ application.candidate.first_name }} {{ application.candidate.last_name }} · {{ application.application_date|date:"d.m.Y H:i" }}</div>
+                </li>
+            {% empty %}
+                <li>Новых откликов пока нет — добавьте больше вакансий</li>
+            {% endfor %}
+        </ol>
+    </article>
+</section>
+
+<section class="card stats-card">
+    <h2>Рынок труда в цифрах</h2>
+    <p class="muted">Сводная статистика помогает оценить востребованные направления, города-лидеры по зарплате и самых активных работодателей.</p>
+    <div class="grid grid-3 stats-grid">
+        <div class="stat-column">
+            <h3>Популярные категории</h3>
+            <ol class="list-reset">
+                {% for category in category_stats %}
+                    <li>{{ category.name }} — {{ category.job_count }} вакансий</li>
+                {% empty %}
+                    <li>Добавьте категории, чтобы увидеть статистику</li>
+                {% endfor %}
+            </ol>
+        </div>
+        <div class="stat-column">
+            <h3>Города с высокой зарплатой</h3>
+            <ol class="list-reset">
+                {% for city in city_salary_stats %}
+                    <li>{{ city.name }} — {{ city.avg_salary|floatformat:0 }} ₽</li>
+                {% empty %}
+                    <li>Укажите вилку зарплат, чтобы сформировать рейтинг</li>
+                {% endfor %}
+            </ol>
+        </div>
+        <div class="stat-column">
+            <h3>Активность работодателей</h3>
+            <ol class="list-reset">
+                {% for employer in employer_activity %}
+                    <li>{{ employer.company_name }} — {{ employer.applications_total }} откликов</li>
+                {% empty %}
+                    <li>Статистика появится после первых откликов</li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+</section>
+
+<section class="grid grid-2 home-widgets">
+    <article class="card">
+        <h2>Кандидаты на связи</h2>
+        <p class="muted">Карта контактов — быстрый способ найти подходящего специалиста и сразу связаться с ним.</p>
+        <div class="table-scroll" role="region" aria-label="Контакты кандидатов">
+        <table>
+            <caption class="sr-only">Контакты кандидатов, включая имя, электронную почту и город</caption>
+            <thead>
+                <tr>
+                    <th>Имя</th>
+                    <th>Email</th>
+                    <th>Город</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for person in candidate_contacts %}
+                    <tr>
+                        <td>{{ person.first_name }} {{ person.last_name }}</td>
+                        <td>{{ person.email }}</td>
+                        <td>{{ person.city__name|default:"—" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3">Кандидатов пока нет</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </article>
+    <article class="card">
+        <h2>Навыки, которые ценят чаще всего</h2>
+        <p class="muted">Популярные навыки помогают понять, какие компетенции сейчас востребованы у работодателей.</p>
+        <div class="tag-cloud">
+            {% for skill in popular_skills %}
+                <span class="badge">{{ skill }}</span>
+            {% empty %}
+                <p class="muted">Добавьте навыки в карточках кандидатов, чтобы увидеть облако.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="grid grid-2 home-widgets">
+    <article class="card">
+        <h2>Итоги дня</h2>
+        <ul class="summary-list">
+            <li><strong>Всего вакансий:</strong> {{ job_total }}</li>
+            <li><strong>Кандидаты в базе:</strong> {{ has_candidates|yesno:"да,нет" }}</li>
+            <li><strong>Анализируем отклики с:</strong> {{ recent_applications_range|date:"d.m.Y" }}</li>
+        </ul>
+    </article>
+    <article class="card">
+        <h2>Следующий шаг</h2>
+        <p>Откройте любую вакансию, чтобы посмотреть детальную страницу с заявками, похожими позициями и средними предложениями по рынку.</p>
+        <a class="btn" href="{% url 'job_list' %}">Каталог вакансий</a>
+    </article>
+</section>
+{% endblock %}

@@ -1,22 +1,58 @@
-<h1>Отчёты</h1>
+{% extends "core/base.html" %}
+{% block title %}Аналитика{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Сводные отчёты</h1>
+    <p class="muted">Всего вакансий: {{ job_count }} · Кандидаты есть: {{ has_candidates|yesno:"да,нет" }} · Повышено зарплат: {{ adjusted_total }}</p>
+</section>
 
-<h2>Вакансии по категориям</h2>
-<ul>
-{% for c in cats %}
-  <li>{{ c.name }} — {{ c.job_count }}</li>
-{% endfor %}
-</ul>
+<section class="grid grid-3">
+    <article class="card">
+        <h2>Вакансии по категориям</h2>
+        <ol>
+            {% for c in cats %}
+                <li>{{ c.name }} — {{ c.job_count }}</li>
+            {% endfor %}
+        </ol>
+    </article>
+    <article class="card">
+        <h2>Средняя зарплата по городам</h2>
+        <ol>
+            {% for c in cities %}
+                <li>{{ c.name }} — {{ c.avg_salary|floatformat:0 }} ₽</li>
+            {% endfor %}
+        </ol>
+    </article>
+    <article class="card">
+        <h2>Топ работодателей</h2>
+        <ol>
+            {% for e in employers %}
+                <li>{{ e.company_name }} — {{ e.applications_total }}</li>
+            {% endfor %}
+        </ol>
+    </article>
+</section>
+<section class="card" style="margin-top:2rem;">
+    <h2>Почтовые рассылки</h2>
+    <p class="muted">Данные получены через <code>values()</code>, удобно для отправки писем.</p>
+    <ul>
+        {% for person in candidate_values %}
+            <li>{{ person.first_name }} — {{ person.email }}</li>
+        {% empty %}
+            <li>Кандидатов для рассылки пока нет</li>
+        {% endfor %}
+    </ul>
+</section>
 
-<h2>Средняя зарплата по городам</h2>
-<ul>
-{% for c in cities %}
-  <li>{{ c.name }} — {{ c.avg_salary|default:"-" }}</li>
-{% endfor %}
-</ul>
-
-<h2>Топ работодателей по откликам</h2>
-<ul>
-{% for e in employers %}
-  <li>{{ e.company_name }} — {{ e.applications_total }}</li>
-{% endfor %}
-</ul>
+<section class="card" style="margin-top:2rem;">
+    <h2>Названия категорий</h2>
+    <p class="muted">Список строится через <code>values_list(flat=True)</code>.</p>
+    <div>
+        {% for name in category_names %}
+            <span class="badge" style="margin:0.25rem;">{{ name }}</span>
+        {% empty %}
+            <p class="muted">Категорий пока нет.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,8 +1,13 @@
-<h2>Удалить вакансию "{{ job.title }}"?</h2>
-<p>Работодатель: {{ job.employer }}</p>
-
-<form method="post">
-  {% csrf_token %}
-  <button type="submit">Удалить</button>
-  <a href="{% url 'job_detail' job.pk %}">Отмена</a>
-</form>
+{% extends "core/base.html" %}
+{% block title %}Удалить вакансию{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Удалить вакансию «{{ job.title }}»?</h1>
+    <p class="muted">Действие необратимо, после подтверждения произойдёт redirect на список вакансий.</p>
+    <form method="post" style="display:flex; gap:1rem;">
+        {% csrf_token %}
+        <button type="submit" class="btn" style="background:#ef4444">Удалить</button>
+        <a class="btn" href="{% url 'job_detail' job.pk %}">Отмена</a>
+    </form>
+</section>
+{% endblock %}
